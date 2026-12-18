@@ -6,6 +6,7 @@ iHam 2 is a rewrite of iHam 1 (see the `v1` branch) as a Vue 3 component and an 
 
 ### Added
 
+- MIGRATING.md: from iHam 1 to iHam 2.
 - `colorSchemes` prop: colour schemes defined by the host (`{label, field | value, domain?, colors?}`), offered in the toolbar next to the built-in ones and with a legend; they can also replace or remove built-in schemes. On `<i-ham>` also as JSON in the `color-schemes` attribute.
 
 ### Changed (breaking)

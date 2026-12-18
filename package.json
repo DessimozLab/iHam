@@ -24,7 +24,8 @@
     "dist",
     "!dist/element/*.map",
     "NOTICE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "MIGRATING.md"
   ],
   "main": "./dist/iham.js",
   "module": "./dist/iham.js",
