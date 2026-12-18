@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { computeLevelView } from "../src/core/levels";
-import { availableSchemes, makeColorScale, QUERY_COLOR, DEFAULT_GENE_COLOR } from "../src/core/colors";
+import { availableSchemes, COLOR_SCHEMES, makeColorScale, mergeSchemes, MISSING_COLOR, QUERY_COLOR, DEFAULT_GENE_COLOR } from "../src/core/colors";
 import { fillTemplate, omaEndpoints } from "../src/core/links";
 import { parseNewick } from "../src/core/newick";
 import { parseOrthoXml, parseSpeciesTree } from "../src/core/orthoxml";
 import { buildSpeciesTree, cladeRows, layoutTree } from "../src/core/tree";
+import type { GeneData } from "../src/core/types";
 
 describe("newick / phyloXML", () => {
   it("parses quoted labels, internal names and branch lengths", () => {
@@ -124,22 +125,76 @@ describe("colour schemes", () => {
   ];
 
   it("offers numeric schemes only for fields with values", () => {
-    expect(availableSchemes(fam)).toEqual(["query", "sequence_length", "gc_content"]);
+    expect(availableSchemes(mergeSchemes(), fam)).toEqual(["query", "sequence_length", "gc_content"]);
   });
 
   it("highlights query genes", () => {
-    const s = makeColorScale("query", fam, (id) => id === 2);
+    const s = makeColorScale(COLOR_SCHEMES.query, fam, (id) => id === 2);
     expect(s.color(fam[1], 2)).toBe(QUERY_COLOR);
     expect(s.color(fam[0], 1)).toBe(DEFAULT_GENE_COLOR);
     expect(s.legend).toBeUndefined();
   });
 
   it("scales numeric fields from red to blue with a legend", () => {
-    const s = makeColorScale("sequence_length", fam, () => false);
+    const s = makeColorScale(COLOR_SCHEMES.sequence_length, fam, () => false);
     expect(s.legend?.domain).toEqual([100, 300]);
     expect(s.color(fam[0], 1)).toBe("rgb(255, 0, 0)");
     expect(s.color(fam[1], 2)).toBe("rgb(0, 0, 255)");
-    expect(s.color(undefined, 3)).not.toMatch(/^rgb/);
+    expect(s.color(undefined, 3)).toBe(MISSING_COLOR);
+  });
+
+  describe("host-defined schemes", () => {
+    const genes = [
+      { id: 1, expression: 0 },
+      { id: 2, expression: 8, sequence_length: 100 },
+      { id: 3, expression: "n/a" },
+    ];
+
+    it("are merged after the built-in ones, can replace and remove them", () => {
+      const all = mergeSchemes({
+        expression: { label: "Expression", field: "expression" },
+        gc_content: null,
+        sequence_length: { label: "Length", field: "sequence_length", colors: ["white", "black"] },
+      });
+      expect(Object.keys(all)).toEqual(["query", "sequence_length", "nr_exons", "similarity", "expression"]);
+      expect(all.sequence_length.label).toBe("Length");
+      expect(availableSchemes(all, genes)).toEqual(["query", "sequence_length", "expression"]);
+    });
+
+    it("ignores entries without a label", () => {
+      expect(Object.keys(mergeSchemes({ bad: {} as never }))).not.toContain("bad");
+    });
+
+    it("colour by a field; non-numeric values are missing", () => {
+      const s = makeColorScale({ label: "Expression", field: "expression" }, genes, () => false);
+      expect(s.legend).toEqual({ label: "Expression", domain: [0, 8], colors: ["red", "blue"] });
+      expect(s.color(genes[0], 1)).toBe("rgb(255, 0, 0)");
+      expect(s.color(genes[2], 3)).toBe(MISSING_COLOR);
+    });
+
+    it("colour by a computed value, with a fixed domain (clamped) and colours", () => {
+      const def = {
+        label: "log2",
+        value: (g: GeneData) => (typeof g.expression === "number" && g.expression > 0 ? Math.log2(g.expression) : null),
+        domain: [0, 2] as [number, number],
+        colors: ["white", "black"] as [string, string],
+      };
+      expect(availableSchemes({ log2: def }, genes)).toEqual(["log2"]);
+      const s = makeColorScale(def, genes, () => false);
+      expect(s.color(genes[0], 1)).toBe(MISSING_COLOR); // log2(0) excluded
+      expect(s.color(genes[1], 2)).toBe("rgb(0, 0, 0)"); // log2(8) = 3, clamped to 2
+      expect(s.legend?.domain).toEqual([0, 2]);
+    });
+
+    it("a throwing value function counts as missing", () => {
+      const def = { label: "x", value: () => { throw new Error("boom"); } };
+      expect(availableSchemes({ x: def }, genes)).toEqual([]);
+      expect(makeColorScale(def, genes, () => false).color(genes[0], 1)).toBe(MISSING_COLOR);
+    });
+
+    it("an unknown scheme highlights query genes", () => {
+      expect(makeColorScale(undefined, genes, (id) => id === 1).color(genes[0], 1)).toBe(QUERY_COLOR);
+    });
   });
 });
 

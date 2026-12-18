@@ -85,8 +85,9 @@ Attributes are the kebab-case form of the property names.
 | `queryGene` | number | | gene id to highlight |
 | `level` | string | root | taxonomic level to open at (`v-model:level`) |
 | `coverageThreshold` | number | `0` | hide HOGs present in fewer than this % of species (`v-model`) |
-| `colorScheme` | `query` \| `sequence_length` \| `gc_content` \| `nr_exons` \| `similarity` | `query` | gene colouring (`v-model`) |
-| `geneColors` | `(gene, id) => color` | | custom colouring, overrides `colorScheme` |
+| `colorScheme` | string | `query` | gene colouring: a built-in scheme (`query`, `sequence_length`, `gc_content`, `nr_exons`, `similarity`) or one of `colorSchemes` (`v-model`) |
+| `colorSchemes` | object | | additional colour schemes, see [Colour schemes](#colour-schemes) |
+| `geneColors` | `(gene, id) => color` | | custom colouring, overrides `colorScheme` (no toolbar menu, no legend) |
 | `tooltipTrigger` | `click` \| `hover` | `click` | how gene info is opened |
 | `toolbar` | `open` \| `collapsed` \| `hidden` | `open` | built-in toolbar; `collapsed` puts the settings behind a *Settings* button (the colour legend and the hidden-HOG notice stay visible) |
 | `preset` | `oma` \| `none` | `none` | `oma` enables OMA browser links and API lookups (GO terms, HOG ids) |
@@ -141,7 +142,37 @@ Colours and the font are CSS custom properties. Set them on the viewer (`<IHam>`
 | `--iham-popover-title-bg`, `--iham-popover-title-fg` | `#2c3e50`, `#fff` | popover title bar |
 | `--iham-notice-bg`, `--iham-notice-fg` | `#d6eaf8`, `#1b4f72` | "N HOGs hidden" notice |
 
-Gene colours come from `colorScheme` or `geneColors`.
+## Colour schemes
+
+The toolbar offers the colour schemes for which at least one gene has a value; numeric ones get a legend. The built-in schemes highlight the query genes (`query`) or colour by a field of the gene data (`sequence_length`, `gc_content`, `nr_exons`, `similarity`).
+
+`colorSchemes` adds schemes without changing iHam: give each a name and a definition. A scheme with the name of a built-in one replaces it; `null` removes it.
+
+```js
+viewer.colorSchemes = {
+  // a numeric field of the gene data
+  expression: { label: "Expression (TPM)", field: "expression" },
+  // a computed value, a fixed domain (values outside are clamped) and colours
+  log_expression: {
+    label: "log₂ expression",
+    value: (gene) => (gene.expression > 0 ? Math.log2(gene.expression) : null),
+    domain: [0, 15],
+    colors: ["#fff5eb", "#7f2704"],
+  },
+  similarity: null,
+};
+viewer.colorScheme = "expression";
+```
+
+| Field | | |
+|---|---|---|
+| `label` | required | shown in the menu and the legend |
+| `field` | | numeric field of the gene data |
+| `value` | `(gene) => number \| null \| undefined` | instead of `field` |
+| `domain` | `[min, max]` | default: the range of the values |
+| `colors` | `[start, end]` | CSS colours; default `["red", "blue"]` |
+
+Genes without a finite value are drawn grey. Without `field` and `value`, a scheme highlights the query genes. On `<i-ham>`, schemes with `field` can also be given as JSON in the `color-schemes` attribute. For any other colouring, `geneColors` replaces the schemes with a function.
 
 ## Development
 

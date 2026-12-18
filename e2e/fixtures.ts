@@ -18,7 +18,7 @@ export const P53 = {
  */
 export async function mockOma(page: Page, { geneDataStatus = 200 } = {}) {
   await page.route(
-    (url) => url.protocol.startsWith("http") && url.hostname !== "localhost",
+    (url) => url.protocol.startsWith("http") && url.hostname !== "127.0.0.1",
     (route) => {
       const url = new URL(route.request().url());
       if (url.hostname === "omabrowser.org") {

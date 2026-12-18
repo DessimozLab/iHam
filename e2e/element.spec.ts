@@ -84,3 +84,22 @@ test("still shows the HOGs when the gene data fails to load", async ({ page, pag
   // the browser logs the failed request itself
   pageErrors.splice(0, pageErrors.length, ...pageErrors.filter((e) => !/403/.test(e)));
 });
+
+test("host-defined colour schemes, as attribute (JSON) or property", async ({ page }) => {
+  await openElement(page);
+  await expect(matrix(page)).toHaveAttribute("aria-label", /Homininae$/);
+  const legend = page.locator(".iham-legend");
+
+  await call(page, (el) => {
+    el.setAttribute("color-schemes", JSON.stringify({ len: { label: "Length", field: "sequence_length", domain: [0, 1000] } }));
+    el.setAttribute("color-scheme", "len");
+  });
+  await expect(legend).toHaveAttribute("aria-label", "Length from 0 to 1000");
+
+  await call(page, (el) => {
+    el.colorSchemes = { parity: { label: "Even id", value: (g) => g.id % 2 } };
+    el.colorScheme = "parity";
+  });
+  await expect(legend).toHaveAttribute("aria-label", "Even id from 0 to 1");
+  await expect(page.locator(".iham-toolbar select").first()).toHaveValue("parity");
+});

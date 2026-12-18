@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { COLOR_SCHEMES, type ColorSchemeName } from "../core/colors";
+import type { ColorSchemeName } from "../core/colors";
 import ColorLegend from "./ColorLegend.vue";
 
 const props = defineProps<{
@@ -8,7 +8,7 @@ const props = defineProps<{
   /** settings start hidden behind a toggle button */
   collapsible?: boolean;
   frozen: boolean;
-  schemes: ColorSchemeName[];
+  schemes: { name: string; label: string }[];
   /** null when a custom colour function is used */
   colorScheme: ColorSchemeName | null;
   legend?: { label: string; domain: [number, number]; colors: [string, string] };
@@ -63,7 +63,7 @@ function onCoverage(e: Event) {
       <label v-if="colorScheme !== null">
         Colour
         <select :value="colorScheme" @change="emit('update:colorScheme', ($event.target as HTMLSelectElement).value as ColorSchemeName)">
-          <option v-for="s in schemes" :key="s" :value="s">{{ COLOR_SCHEMES[s].label }}</option>
+          <option v-for="s in schemes" :key="s.name" :value="s.name">{{ s.label }}</option>
         </select>
       </label>
       <label>

@@ -16,5 +16,5 @@ export type {
 } from "./types";
 export { parseOrthoXml, parseSpeciesTree, type ParseOptions } from "./orthoxml";
 export { computeLevelView, type LevelMaxima, type LevelViewInput } from "./levels";
-export type { ColorSchemeName, GeneColorFn } from "./colors";
+export type { BuiltinColorScheme, ColorSchemeDef, ColorSchemeName, ColorSchemes, GeneColorFn } from "./colors";
 export { omaEndpoints, fillTemplate, type LinkTemplates, type ApiTemplates, type Endpoints } from "./links";

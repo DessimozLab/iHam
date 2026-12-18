@@ -112,6 +112,31 @@ describe("<IHam>", () => {
     w.unmount();
   });
 
+  it("offers host-defined colour schemes in the toolbar", async () => {
+    const w = await mountP53({
+      colorSchemes: {
+        id_parity: { label: "Even id", value: (g: { id: number }) => g.id % 2 },
+        nothing: { label: "No values", field: "no_such_field" },
+        nr_exons: null,
+      },
+      colorScheme: "id_parity",
+    });
+    const options = w.find(".iham-toolbar select").findAll("option");
+    expect(options.map((o) => o.text())).toEqual(["Query genes", "Protein length", "GC content", "Even id"]);
+    expect((w.find(".iham-toolbar select").element as HTMLSelectElement).value).toBe("id_parity");
+    expect(w.find(".iham-legend").attributes("aria-label")).toBe("Even id from 0 to 1");
+    w.unmount();
+  });
+
+  it("accepts colour schemes as JSON (the <i-ham> attribute)", async () => {
+    const w = await mountP53({
+      colorSchemes: JSON.stringify({ len: { label: "Length", field: "sequence_length", domain: [0, 1000] } }),
+      colorScheme: "len",
+    });
+    expect(w.find(".iham-legend").attributes("aria-label")).toBe("Length from 0 to 1000");
+    w.unmount();
+  });
+
   it("reports the HOGs hidden by the coverage threshold", async () => {
     const simple = datasets[0];
     const w = mount(IHam, {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch, nextTick } from "vue";
-import { availableSchemes, makeColorScale, type ColorSchemeName } from "../core/colors";
+import { availableSchemes, makeColorScale, mergeSchemes, type ColorSchemeName, type ColorSchemes } from "../core/colors";
 import { computeLevelView, computeMaxima } from "../core/levels";
 import { NO_ENDPOINTS, omaEndpoints, type Endpoints } from "../core/links";
 import { buildSpeciesTree, cladeRows, layoutTree, type SpeciesNode } from "../core/tree";
@@ -153,11 +153,26 @@ const markerOffset = computed(() => {
   return Math.max(0, Math.round(rowCentre - HEADER / 2));
 });
 
-const schemes = computed(() => availableSchemes(geneData.value));
+const schemeDefs = computed(() => {
+  let extra: unknown = props.colorSchemes;
+  // <i-ham color-schemes='{"…": {…}}'>: attributes arrive as strings
+  if (typeof extra === "string") {
+    try {
+      extra = JSON.parse(extra);
+    } catch {
+      console.warn("iHam: color-schemes is not valid JSON");
+      extra = undefined;
+    }
+  }
+  return mergeSchemes(extra && typeof extra === "object" ? (extra as ColorSchemes) : undefined);
+});
+const schemes = computed(() =>
+  availableSchemes(schemeDefs.value, geneData.value).map((name) => ({ name, label: schemeDefs.value[name].label })),
+);
 const colorScale = computed(() =>
   props.geneColors
     ? { color: props.geneColors }
-    : makeColorScale(scheme.value, geneData.value, (id) => queryIds.value.has(id)),
+    : makeColorScale(schemeDefs.value[scheme.value], geneData.value, (id) => queryIds.value.has(id)),
 );
 
 const endpoints = computed<Endpoints>(() => {

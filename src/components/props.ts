@@ -1,4 +1,4 @@
-import type { ColorSchemeName, GeneColorFn } from "../core/colors";
+import type { ColorSchemeName, ColorSchemes, GeneColorFn } from "../core/colors";
 import type { ApiTemplates, LinkTemplates } from "../core/links";
 import type { GeneData, HiddenHog } from "../core/types";
 
@@ -22,8 +22,13 @@ export interface IHamProps {
   level?: string;
   /** minimum species coverage (%) for a HOG column to be shown; supports v-model */
   coverageThreshold?: number;
-  /** built-in colour scheme; supports v-model */
+  /** colour scheme: a built-in one or one of `colorSchemes`; supports v-model */
   colorScheme?: ColorSchemeName;
+  /**
+   * additional colour schemes, by name, offered in the toolbar next to the
+   * built-in ones (same name: replaces it; `null`: removes it)
+   */
+  colorSchemes?: ColorSchemes;
   /** custom colouring; overrides `colorScheme` */
   geneColors?: GeneColorFn;
   tooltipTrigger?: "click" | "hover";

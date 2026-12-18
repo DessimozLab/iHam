@@ -2,6 +2,20 @@
 
 iHam 2 is a rewrite of iHam 1 (see the `v1` branch) as a Vue 3 component and an `<i-ham>` custom element. Pre-releases are published on npm under the dist-tag `next`. The release workflow uses the section of a version as its GitHub release notes.
 
+## [Unreleased]
+
+### Added
+
+- `colorSchemes` prop: colour schemes defined by the host (`{label, field | value, domain?, colors?}`), offered in the toolbar next to the built-in ones and with a legend; they can also replace or remove built-in schemes. On `<i-ham>` also as JSON in the `color-schemes` attribute.
+
+### Changed (breaking)
+
+- `colorScheme` and `update:colorScheme` are typed as `string` (`ColorSchemeName` now includes any scheme name; the built-in names are `BuiltinColorScheme`).
+
+### Internal
+
+- Browser tests use `127.0.0.1` instead of `localhost`.
+
 ## [2.0.0-alpha.7] - 2026-11-18
 
 Settles the public API before 2.0.0; several breaking changes.
