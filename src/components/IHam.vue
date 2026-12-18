@@ -33,6 +33,17 @@ const props = withDefaults(defineProps<IHamProps>(), {
 
 const emit = defineEmits<IHamEvents>();
 
+/**
+ * Boolean props set as `<i-ham>` attributes arrive as strings: Vue only casts
+ * a present-but-empty attribute (or one with its own name) to true, so
+ * `show-internal-labels="false"` would be the truthy string "false".
+ */
+function bool<T extends boolean | undefined>(value: T): T {
+  if (typeof value !== "string") return value;
+  return ((value as string).toLowerCase() !== "false") as T;
+}
+const showLabels = computed(() => bool(props.showInternalLabels));
+
 const CELL = 16;
 const HEADER = 30;
 
@@ -44,7 +55,7 @@ const source = computed(() => ({
   speciesTreeUrl: props.speciesTreeUrl,
   geneData: props.geneData,
   geneDataUrl: props.geneDataUrl,
-  augmented: props.augmented,
+  augmented: bool(props.augmented),
   queryHog: props.queryHog,
 }));
 const { parsed, geneData, geneMap, loading, phase, error, geneDataError } = useHogData(source);
@@ -376,7 +387,7 @@ defineExpose({
               :row-height="rowHeight"
               :selected-id="selected?.id ?? null"
               :frozen="frozenAt !== null"
-              :show-internal-labels="showInternalLabels"
+              :show-internal-labels="showLabels"
               @hover="selectNode"
               @click="onNodeClick"
             />

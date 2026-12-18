@@ -103,3 +103,18 @@ test("host-defined colour schemes, as attribute (JSON) or property", async ({ pa
   await expect(legend).toHaveAttribute("aria-label", "Even id from 0 to 1");
   await expect(page.locator(".iham-toolbar select").first()).toHaveValue("parity");
 });
+
+test('boolean attributes: "false" is false', async ({ page }) => {
+  await openElement(page);
+  await expect(matrix(page)).toHaveAttribute("aria-label", /Homininae$/);
+  const label = page.locator(".iham-tree-internal-label");
+  await expect(label).toHaveCount(1);
+  await call(page, (el) => el.setAttribute("show-internal-labels", "false"));
+  await expect(label).toHaveCount(0);
+  await call(page, (el) => el.setAttribute("show-internal-labels", ""));
+  await expect(label).toHaveCount(1);
+
+  // augmented="false": the OMA HOG parsed as plain OrthoXML
+  await call(page, (el) => el.setAttribute("augmented", "false"));
+  await expect.poll(() => events(page, "loaded")).toContainEqual({ species: 108, genes: 130, augmented: false });
+});

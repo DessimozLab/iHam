@@ -13,6 +13,10 @@ iHam 2 is a rewrite of iHam 1 (see the `v1` branch) as a Vue 3 component and an 
 
 - `colorScheme` and `update:colorScheme` are typed as `string` (`ColorSchemeName` now includes any scheme name; the built-in names are `BuiltinColorScheme`).
 
+### Fixed
+
+- Boolean attributes of `<i-ham>` (`show-internal-labels`, `augmented`) set to `"false"` counted as true.
+
 ### Internal
 
 - Browser tests use `127.0.0.1` instead of `localhost`.
