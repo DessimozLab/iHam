@@ -6,7 +6,7 @@ iHam 2 is a rewrite. It shows the same thing (the same HOG columns, gene order a
 
 No, iHam 1 stays available:
 
-- npm: `iham@1` (`npm install iham@1`). From 2.0.0 on, `npm install iham` installs iHam 2.
+- npm: `iham@1` (`npm install iham@1`, version 1.0.3; the last iHam 1, 1.0.7, is not on npm). From 2.0.0 on, `npm install iham` installs iHam 2.
 - `https://dessimozlab.github.io/iHam/iHam.js` and `iHam.css` keep serving iHam 1.
 - jsDelivr by tag, e.g. `https://cdn.jsdelivr.net/gh/DessimozLab/iHam@v1.0.7/build/iHam.js`; the `v1` branch has the source.
 

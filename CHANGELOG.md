@@ -1,8 +1,10 @@
 # Changelog
 
-iHam 2 is a rewrite of iHam 1 (see the `v1` branch) as a Vue 3 component and an `<i-ham>` custom element. Pre-releases are published on npm under the dist-tag `next`. The release workflow uses the section of a version as its GitHub release notes.
+iHam 2 is a rewrite of iHam 1 (see the `v1` branch) as a Vue 3 component and an `<i-ham>` custom element. Releases are published on npm (pre-releases under the dist-tag `next`). The release workflow uses the section of a version as its GitHub release notes.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-19
+
+First stable release of iHam 2, now the npm `latest` (`npm install iham@1` for iHam 1). For migrating from iHam 1, see [MIGRATING.md](https://github.com/DessimozLab/iHam/blob/master/MIGRATING.md). Changes since 2.0.0-alpha.7:
 
 ### Added
 
@@ -57,5 +59,6 @@ Settles the public API before 2.0.0; several breaking changes.
 
 First pre-release of iHam 2 on npm. Earlier alphas were not published.
 
+[2.0.0]: https://github.com/DessimozLab/iHam/compare/v2.0.0-alpha.7...v2.0.0
 [2.0.0-alpha.7]: https://github.com/DessimozLab/iHam/compare/v2.0.0-alpha.6...v2.0.0-alpha.7
 [2.0.0-alpha.6]: https://github.com/DessimozLab/iHam/releases/tag/v2.0.0-alpha.6

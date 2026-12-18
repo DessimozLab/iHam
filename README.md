@@ -4,7 +4,7 @@ iHam ("interactive HOG Analysis Method") is an interactive viewer for the evolut
 
 ![iHam screenshot](https://raw.githubusercontent.com/dessimozLab/iHam/master/assets/iHam_screenshot.png)
 
-The tree-guided matrix helps to (i) delineate orthologous groups at a given taxonomic range, (ii) identify duplication and loss events along the species tree, (iii) gauge the cumulative effect of duplications and losses on gene repertoires, and (iv) spot potential problems in genome assembly, annotation or orthology inference (e.g. losses concentrated on terminal branches, or implausible species coverage). Genes can be coloured by protein length, GC content, number of exons or function similarity; low-coverage HOGs can be hidden; clades can be collapsed. iHam is used to display HOGs in the [OMA browser](https://omabrowser.org).
+The tree-guided matrix helps to (i) delineate orthologous groups at a given taxonomic range, (ii) identify duplication and loss events along the species tree, (iii) gauge the cumulative effect of duplications and losses on gene repertoires, and (iv) spot potential problems in genome assembly, annotation or orthology inference (e.g. losses concentrated on terminal branches, or implausible species coverage). Genes can be coloured by protein length, GC content, number of exons or function similarity; low-coverage HOGs can be hidden; clades can be collapsed. iHam is used to display HOGs in the [OMA browser](https://omabrowser.org). [Live demo](https://dessimozlab.github.io/iHam/).
 
 Input: HOGs in [OrthoXML](https://orthoxml.org) (plain, or OMA's augmented flavour), the species tree in newick or phyloXML, and optionally gene family data in JSON.
 
@@ -19,10 +19,10 @@ Input: HOGs in [OrthoXML](https://orthoxml.org) (plain, or OMA's augmented flavo
 ### In a Vue 3 application
 
 ```sh
-npm install iham@next
+npm install iham
 ```
 
-While iHam 2 is in pre-release, its versions are published under the npm dist-tag `next`; `npm install iham` still installs iHam 1.
+For iHam 1, `npm install iham@1`; see [MIGRATING.md](MIGRATING.md).
 
 ```vue
 <script setup>
@@ -49,9 +49,9 @@ const level = ref("Homininae");
 ### In any web page
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/iham@next/dist/element/iham-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/iham@2/dist/element/iham-element.js"></script>
 <!-- or, as a classic script: .../dist/element/iham-element.iife.js;
-     pin an exact version (e.g. iham@2.0.0-alpha.7) in production, and use iham@2 once 2.0.0 is out -->
+     or pin an exact version, e.g. iham@2.0.0 -->
 
 <i-ham
   orthoxml-url="https://omabrowser.org/oma/hog/HOG:F0782425.2c.7a/orthoxml/augmented/"
@@ -109,7 +109,7 @@ Attributes are the kebab-case form of the property names.
 | `update:coverageThreshold`, `update:colorScheme`, `update:tooltipTrigger` | value | for `v-model` |
 | `error` | `Error` | loading or parsing failed |
 
-On the custom element these are DOM `CustomEvent`s whose `detail` is the payload (`e.detail.name` for `node-selected`; in 2.0.0-alpha.6 and earlier it was `e.detail[0]`). The camelCase events are also dispatched in kebab-case (`update:coverage-threshold`). They don't bubble: listen on the element itself.
+On the custom element these are DOM `CustomEvent`s whose `detail` is the payload (`e.detail.name` for `node-selected`). The camelCase events are also dispatched in kebab-case (`update:coverage-threshold`). They don't bubble: listen on the element itself.
 
 ## Methods
 
